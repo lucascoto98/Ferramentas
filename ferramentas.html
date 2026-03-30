@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Ferramentas</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --primary-color: #007bff;
+            --accent-color: #ff9f0a;
+            --success-color: #34c759;
+            --danger-color: #ff3b30;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Engrenagem no Canto */
+        .settings-icon {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            z-index: 1000;
+            user-select: none;
+        }
+
+        /* Sidebar de Definições */
+        .sidebar {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 1001;
+            top: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            overflow-x: hidden;
+            transition: 0.4s;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            padding-top: 60px;
+        }
+
+        .sidebar-content { padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .close-btn { position: absolute; top: 10px; left: 20px; font-size: 35px; cursor: pointer; }
+
+        /* Layout Grid */
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .card h3 { margin-top: 0; border-bottom: 1px solid rgba(128,128,128,0.2); padding-bottom: 10px; }
+
+        /* Calculadora */
+        #display {
+            width: 100%;
+            height: 60px;
+            background: rgba(0,0,0,0.05);
+            border: none;
+            border-radius: 10px;
+            text-align: right;
+            padding: 15px;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: inherit;
+        }
+
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        
+        button {
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .btn-num { background: rgba(128,128,128,0.15); color: inherit; }
+        .btn-op { background: var(--accent-color); color: white; }
+        .btn-eq { background: var(--success-color); color: white; }
+        .btn-del { background: var(--danger-color); color: white; }
+
+        /* Relógio */
+        #relogio { font-size: 3.5rem; font-weight: bold; text-align: center; font-family: 'Courier New', Courier, monospace; }
+
+        /* Notas e To-Do */
+        textarea, .todo-input {
+            width: 100%;
+            background: rgba(128,128,128,0.1);
+            border: 1px solid rgba(128,128,128,0.2);
+            color: inherit;
+            padding: 12px;
+            border-radius: 10px;
+            font-family: inherit;
+        }
+
+        #todo-list { list-style: none; padding: 0; margin-top: 15px; }
+        #todo-list li {
+            background: rgba(128,128,128,0.05);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Bloco de Notas Largo */
+        .wide-card { grid-column: 1 / -1; }
+    </style>
+</head>
+<body>
+
+    <div class="settings-icon" onclick="openNav()">⚙️</div>
+
+    <div id="settingsSidebar" class="sidebar">
+        <span class="close-btn" onclick="closeNav()">&times;</span>
+        <div class="sidebar-content">
+            <h2>Estilo</h2>
+            <label>Fundo do Site:</label>
+            <input type="color" id="bgInp" oninput="applyTheme('body', this.value)" value="#f0f2f5">
+            
+            <label>Cor dos Cards:</label>
+            <input type="color" id="cardInp" oninput="applyTheme('card', this.value)" value="#ffffff">
+            
+            <button onclick="location.reload()" style="margin-top:20px; background: #333; color: white;">Fazer Reset</button>
+        </div>
+    </div>
+
+    <h1>Painel de Ferramentas</h1>
+
+    <div class="container">
+        <div class="card">
+            <h3>🕒 Relógio</h3>
+            <div id="relogio">00:00:00</div>
+            <p id="data" style="text-align: center; opacity: 0.7;"></p>
+        </div>
+
+        <div class="card">
+            <h3>🧮 Calculadora</h3>
+            <input type="text" id="display" disabled>
+            <div class="calc-grid">
+                <button onclick="calcClear()" class="btn-del">C</button>
+                <button onclick="calcIn('/')" class="btn-op">/</button>
+                <button onclick="calcIn('*')" class="btn-op">x</button>
+                <button onclick="calcDel()" class="btn-del">←</button>
+                
+                <button onclick="calcIn('7')" class="btn-num">7</button>
+                <button onclick="calcIn('8')" class="btn-num">8</button>
+                <button onclick="calcIn('9')" class="btn-num">9</button>
+                <button onclick="calcIn('-')" class="btn-op">-</button>
+                
+                <button onclick="calcIn('4')" class="btn-num">4</button>
+                <button onclick="calcIn('5')" class="btn-num">5</button>
+                <button onclick="calcIn('6')" class="btn-num">6</button>
+                <button onclick="calcIn('+')" class="btn-op">+</button>
+                
+                <button onclick="calcIn('1')" class="btn-num">1</button>
+                <button onclick="calcIn('2')" class="btn-num">2</button>
+                <button onclick="calcIn('3')" class="btn-num">3</button>
+                <button onclick="calcRes()" class="btn-eq">=</button>
+                
+                <button onclick="calcIn('0')" class="btn-num" style="grid-column: span 2;">0</button>
+                <button onclick="calcIn('.')" class="btn-num">.</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>✅ Tarefas</h3>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="todoIn" class="todo-input" placeholder="O que tens para fazer?">
+                <button onclick="newTodo()" style="background: var(--primary-color); color: white;">+</button>
+            </div>
+            <ul id="todo-list"></ul>
+        </div>
+
+        <div class="card wide-card">
+            <h3>📝 Bloco de Notas (Auto-Save)</h3>
+            <textarea id="blocoNotas" rows="10" placeholder="Escreve aqui as tuas ideias... Este campo guarda tudo automaticamente."></textarea>
+        </div>
+    </div>
+
+    <script>
+        // --- FUNÇÕES DA SIDEBAR E CORES ---
+        function openNav() { document.getElementById("settingsSidebar").style.width = "300px"; }
+        function closeNav() { document.getElementById("settingsSidebar").style.width = "0"; }
+
+        function getLuminance(hex) {
+            hex = hex.replace('#','');
+            const r = parseInt(hex.substr(0,2),16);
+            const g = parseInt(hex.substr(2,2),16);
+            const b = parseInt(hex.substr(4,2),16);
+            return (0.299*r + 0.587*g + 0.114*b) / 255;
+        }
+
+        function applyTheme(target, color) {
+            const isDark = getLuminance(color) < 0.5;
+            const textColor = isDark ? '#ffffff' : '#333333';
+
+            if(target === 'body') {
+                document.body.style.backgroundColor = color;
+                document.body.style.color = textColor;
+                document.querySelector('h1').style.color = textColor;
+            } else {
+                document.querySelectorAll('.card, .sidebar').forEach(el => {
+                    el.style.backgroundColor = color;
+                    el.style.color = textColor;
+                });
+            }
+        }
+
+        // --- RELÓGIO ---
+        function tick() {
+            const d = new Date();
+            document.getElementById('relogio').innerText = d.toLocaleTimeString('pt-PT');
+            document.getElementById('data').innerText = d.toLocaleDateString('pt-PT', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+        }
+        setInterval(tick, 1000); tick();
+
+        // --- CALCULADORA ---
+        const screen = document.getElementById('display');
+        function calcIn(v) { screen.value += v; }
+        function calcClear() { screen.value = ''; }
+        function calcDel() { screen.value = screen.value.slice(0, -1); }
+        function calcRes() { try { screen.value = eval(screen.value); } catch { screen.value = 'Erro'; } }
+
+        // --- TO-DO LIST ---
+        function newTodo() {
+            const inp = document.getElementById('todoIn');
+            if(!inp.value.trim()) return;
+            const li = document.createElement('li');
+            li.innerHTML = `${inp.value} <button onclick="this.parentElement.remove()" style="padding:2px 8px; background:none; color:red; font-size:1rem;">✖</button>`;
+            document.getElementById('todo-list').appendChild(li);
+            inp.value = '';
+        }
+
+        // --- BLOCO DE NOTAS (AUTO-SAVE) ---
+        const txtArea = document.getElementById('blocoNotas');
+        // Carrega o que estiver guardado no browser ao abrir a página
+        txtArea.value = localStorage.getItem('minhasNotas') || '';
+
+        // Guarda sempre que o utilizador escreve uma letra
+        txtArea.addEventListener('input', () => {
+            localStorage.setItem('minhasNotas', txtArea.value);
+        });
+    </script>
+</body>
+</html>
